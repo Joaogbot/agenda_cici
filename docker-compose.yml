@@ -1,0 +1,71 @@
+# Tudo num servidor só: o sistema, a Evolution API, o banco e o HTTPS.
+#
+#   docker compose up -d
+#
+# Só as portas 80 e 443 (Caddy) ficam abertas para a internet. A Evolution e
+# o banco são acessíveis apenas de dentro do servidor.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://acolher:${POSTGRES_PASSWORD}@postgres:5432/acolher
+      EVOLUTION_URL: http://evolution:8080
+      # Coloque o arquivo da conta de serviço do Google em dados/
+      GOOGLE_CREDENCIAIS: /app/dados/credenciais-google.json
+    volumes:
+      - ./dados:/app/dados
+      - ./outbox:/app/outbox
+    depends_on: [postgres, evolution]
+
+  evolution:
+    # Fixado numa versão: atualizar a Evolution é uma decisão, não um acaso.
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: unless-stopped
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://acolher:${POSTGRES_PASSWORD}@postgres:5432/evolution?schema=public
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+    volumes:
+      - evolution_instancias:/evolution/instances
+    # Painel da Evolution (/manager) só pelo próprio servidor:
+    #   ssh -L 8080:localhost:8080 usuario@servidor  e abra http://localhost:8080/manager
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [postgres]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acolher
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: acolher
+    volumes:
+      - postgres_dados:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  caddy:
+    # HTTPS automático e gratuito (Let's Encrypt) para o domínio em DOMINIO.
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+    depends_on: [app]
+
+volumes:
+  postgres_dados:
+  evolution_instancias:
+  caddy_dados:

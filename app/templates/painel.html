@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel — {{ config.NOME_PROFISSIONAL }}</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--papel:#EEF1EC;--tinta:#16302A;--verde:#2F6F5E;--verde-claro:#DCE8E2;
+        --dourado:#B0781F;--cinza:#6C7C77;--branco:#FFFFFF;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+       font-family:"Nunito Sans",system-ui,sans-serif;font-size:17px;line-height:1.55;}
+  header{background:var(--verde);color:#fff;padding:32px 24px;}
+  .conteudo{max-width:760px;margin:0 auto;}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;margin:0;}
+  header p{margin:6px 0 0;color:#B9E0D2;font-size:15px;}
+  main{max-width:760px;margin:0 auto;padding:28px 24px 70px;}
+  .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px;}
+  .acoes a,.acoes button{
+    font-family:inherit;font-size:16px;font-weight:600;padding:13px 20px;
+    border-radius:12px;border:2px solid var(--verde-claro);background:var(--branco);
+    color:var(--verde);text-decoration:none;cursor:pointer;}
+  .acoes a:hover,.acoes button:hover{border-color:var(--verde);}
+  .sessao{background:var(--branco);border-radius:16px;padding:20px 22px;margin-bottom:14px;
+          border:2px solid var(--verde-claro);}
+  .quando{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;margin:0 0 4px;}
+  .nome{margin:0 0 2px;}
+  .meta{color:var(--cinza);font-size:14px;margin:0 0 14px;}
+  .etiqueta{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;
+            border-radius:20px;text-transform:uppercase;letter-spacing:.05em;}
+  .confirmada{background:var(--verde-claro);color:var(--verde);}
+  .agendada{background:#FBEFD9;color:var(--dourado);}
+  .botoes{display:flex;flex-wrap:wrap;gap:8px;}
+  .botoes button{font-family:inherit;font-size:15px;padding:10px 16px;border-radius:10px;
+                 border:2px solid var(--verde-claro);background:transparent;
+                 color:var(--tinta);cursor:pointer;}
+  .botoes button:hover{border-color:var(--verde);}
+  .vazio{background:var(--branco);border-radius:16px;padding:40px 24px;text-align:center;
+         color:var(--cinza);}
+</style>
+</head>
+<body>
+<header>
+  <div class="conteudo">
+    <h1>Sua semana</h1>
+    <p>{{ linhas|length }} sessão(ões) em aberto &middot; pacientes por apelido ou código
+       &middot; <a href="/config" style="color:#fff">configuração</a>
+       &middot; <a href="/sair" style="color:#fff">sair</a></p>
+  </div>
+</header>
+
+<main>
+  <div class="acoes">
+    <a href="/agenda.jpg" target="_blank">Ver a imagem da agenda</a>
+    <form method="post" action="/painel/resumo" style="margin:0">
+      <button type="submit">Enviar resumo agora</button>
+    </form>
+  </div>
+
+  {% if not linhas %}
+    <div class="vazio">Nenhuma sessão marcada no momento.</div>
+  {% endif %}
+
+  {% for l in linhas %}
+  <div class="sessao">
+    <p class="quando">{{ l.quando }}</p>
+    <p class="nome">{{ l.paciente }}</p>
+    <p class="meta">{{ l.codigo }} &middot; origem: {{ l.origem }}
+       &middot; <span class="etiqueta {{ l.status }}">{{ l.status }}</span></p>
+    <div class="botoes">
+      <form method="post" action="/painel/sessao/{{ l.id }}" style="display:inline">
+        <input type="hidden" name="novo_status" value="confirmada">
+        <button type="submit">Marcar confirmada</button>
+      </form>
+      <form method="post" action="/painel/sessao/{{ l.id }}" style="display:inline">
+        <input type="hidden" name="novo_status" value="realizada">
+        <button type="submit">Sessão realizada</button>
+      </form>
+      <form method="post" action="/painel/sessao/{{ l.id }}" style="display:inline"
+            onsubmit="return confirm('Cancelar esta sessão?')">
+        <input type="hidden" name="novo_status" value="cancelada">
+        <button type="submit">Cancelar</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</main>
+</body>
+</html>

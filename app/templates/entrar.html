@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entrar — Agenda Acolher</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--papel:#EEF1EC;--tinta:#16302A;--verde:#2F6F5E;--verde-claro:#DCE8E2;
+        --dourado:#B0781F;--cinza:#6C7C77;--branco:#FFFFFF;--vermelho:#A33B2A;}
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:var(--papel);color:var(--tinta);font-family:"Nunito Sans",system-ui,sans-serif;
+       font-size:17px;padding:24px 16px;}
+  .cartao{width:100%;max-width:400px;background:var(--branco);border-radius:20px;
+          border:2px solid var(--verde-claro);padding:32px 26px;}
+  .marca{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);
+         font-weight:700;margin:0 0 6px;}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin:0 0 22px;}
+  label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;}
+  input{width:100%;font:inherit;padding:13px 14px;border:2px solid var(--verde-claro);
+        border-radius:12px;background:var(--papel);margin-bottom:18px;}
+  input:focus{outline:3px solid var(--dourado);outline-offset:2px;border-color:var(--verde);}
+  button{width:100%;min-height:52px;font:inherit;font-weight:700;font-size:17px;background:var(--verde);
+         color:#fff;border:0;border-radius:12px;cursor:pointer;}
+  button:hover{background:#255A4C;}
+  .erro{background:#F7E7E3;border-left:5px solid var(--vermelho);padding:12px 14px;
+        border-radius:0 10px 10px 0;margin-bottom:18px;font-size:15px;}
+  .alerta{background:#FBEFD9;border-left:5px solid var(--dourado);padding:12px 14px;
+          border-radius:0 10px 10px 0;margin-bottom:18px;font-size:14px;}
+  code{font-size:13px;}
+</style>
+</head>
+<body>
+<form class="cartao" method="post" action="/entrar">
+  <p class="marca">Agenda Acolher</p>
+  <h1>Administração</h1>
+  {% if senha_padrao %}
+    <div class="alerta">A senha ainda é a padrão. Defina <code>ADMIN_SENHA</code> no <code>.env</code>
+      antes de colocar o sistema no ar.</div>
+  {% endif %}
+  {% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
+  <input type="hidden" name="proximo" value="{{ proximo }}">
+  <label for="senha">Senha</label>
+  <input type="password" id="senha" name="senha" required autocomplete="current-password" autofocus>
+  <button type="submit">Entrar</button>
+</form>
+</body>
+</html>

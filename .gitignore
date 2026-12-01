@@ -1,0 +1,26 @@
+# Configuração real e segredos — nunca versionar
+.env
+credenciais-google.json
+*.pem
+
+# Dados: banco, chave das respostas, planilhas locais
+*.db
+*.sqlite3
+dados/
+
+# Mensagens e imagens geradas em modo console
+outbox/*
+!outbox/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Sistema
+.DS_Store
+*.swp

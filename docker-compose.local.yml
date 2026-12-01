@@ -1,0 +1,11 @@
+# Para rodar no seu próprio computador (sem domínio e sem HTTPS):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build app evolution postgres
+#
+# O Caddy não sobe (ele só serve para colocar o sistema na internet).
+# O painel fica em http://localhost:8000, acessível só pelo próprio computador.
+
+services:
+  app:
+    ports:
+      - "127.0.0.1:8000:8000"

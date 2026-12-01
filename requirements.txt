@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+jinja2>=3.1,<4
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4
+python-multipart>=0.0.9
+itsdangerous>=2.2,<3
+apscheduler>=3.10,<4
+httpx>=0.27,<1
+pillow>=10.0
+matplotlib>=3.8,<4
+cryptography>=42
+gspread>=6.1,<7
+google-auth>=2.30,<3

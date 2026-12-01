@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração do sistema</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{--papel:#EEF1EC;--tinta:#16302A;--verde:#2F6F5E;--verde-claro:#DCE8E2;
+        --dourado:#B0781F;--vermelho:#A33B2A;--cinza:#6C7C77;--branco:#FFFFFF;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+       font-family:"Nunito Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;}
+  header{background:var(--verde);color:#fff;padding:28px 24px;}
+  .conteudo{max-width:900px;margin:0 auto;}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin:0;}
+  header p{margin:5px 0 0;color:#B9E0D2;font-size:14px;}
+  main{max-width:900px;margin:0 auto;padding:26px 24px 70px;}
+  h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;
+     margin:34px 0 4px;}
+  .sub{color:var(--cinza);font-size:14px;margin:0 0 16px;}
+  .bloco{background:var(--branco);border:2px solid var(--verde-claro);
+         border-radius:16px;padding:20px 22px;}
+  .estado{display:flex;align-items:flex-start;gap:14px;border-radius:16px;
+          padding:20px 22px;margin-bottom:6px;}
+  .ok{background:#E4F0EA;border:2px solid #BBDACB;}
+  .ruim{background:#F7E7E3;border:2px solid #E3C9C2;}
+  .bolinha{width:14px;height:14px;border-radius:50%;margin-top:6px;flex:none;}
+  .estado strong{display:block;font-size:17px;}
+  ul{margin:8px 0 0;padding-left:20px;}
+  table{width:100%;border-collapse:collapse;font-size:15px;}
+  th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+     color:var(--cinza);padding:0 10px 10px 0;font-weight:700;}
+  td{padding:11px 10px 11px 0;border-top:1px solid var(--verde-claro);vertical-align:middle;}
+  .vazio{color:var(--cinza);padding:14px 0;}
+  form.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;
+             margin-top:18px;padding-top:18px;border-top:2px solid var(--verde-claro);}
+  label{display:block;font-size:13px;font-weight:700;color:var(--cinza);
+        margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+  input,select{font-family:inherit;font-size:15px;padding:10px 12px;
+               border:2px solid var(--verde-claro);border-radius:10px;
+               background:var(--papel);color:var(--tinta);}
+  input:focus,select:focus{outline:3px solid var(--dourado);outline-offset:2px;}
+  button{font-family:inherit;font-size:15px;font-weight:600;padding:11px 18px;
+         border-radius:10px;border:2px solid var(--verde);background:var(--verde);
+         color:#fff;cursor:pointer;}
+  button:hover{background:#255A4C;}
+  button.discreto{background:transparent;color:var(--vermelho);border-color:#E3C9C2;
+                  padding:7px 13px;font-size:14px;}
+  button.discreto:hover{background:#F7E7E3;}
+  .passado td{opacity:.5;}
+  .log{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;}
+  .falhou{color:var(--vermelho);font-weight:700;}
+  .destaque{font-family:Fraunces,Georgia,serif;font-size:19px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="conteudo">
+    <h1>Configuração do sistema</h1>
+    <p>Esta página é sua, não dela. Ela usa só o WhatsApp. &middot; <a href="/painel" style="color:#fff">painel</a> &middot; <a href="/sair" style="color:#fff">sair</a></p>
+  </div>
+</header>
+
+<main>
+  <div class="estado {{ 'ok' if tudo_bem else 'ruim' }}">
+    <span class="bolinha" style="background:{{ '#2F6F5E' if tudo_bem else '#A33B2A' }}"></span>
+    <div>
+      {% if tudo_bem %}
+        <strong>Está tudo funcionando</strong>
+        <span>{{ total_vagas }} horários abertos.
+          {% if proxima_vaga %}O próximo é {{ proxima_vaga }}.{% endif %}</span>
+      {% else %}
+        <strong>Alguma coisa está errada</strong>
+        <ul>{% for p in problemas %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <h2>Horários de atendimento</h2>
+  <p class="sub">As janelas fixas da semana. É daqui que saem os horários que a paciente vê.</p>
+  <div class="bloco">
+    {% if not regras %}
+      <p class="vazio">Nenhuma janela cadastrada — ninguém consegue marcar.</p>
+    {% else %}
+    <table>
+      <tr><th>Dia</th><th>Das</th><th>Às</th><th></th></tr>
+      {% for r in regras %}
+      <tr>
+        <td>{{ r.dia }}</td>
+        <td class="destaque">{{ r.inicio }}</td>
+        <td class="destaque">{{ r.fim }}</td>
+        <td style="text-align:right">
+          <form method="post" action="/config/regra/{{ r.id }}/remover"
+                onsubmit="return confirm('Remover esta janela de atendimento?')">
+            <button type="submit" class="discreto">Remover</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+
+    <form class="linha" method="post" action="/config/regra">
+      <div>
+        <label for="dia_semana">Dia</label>
+        <select name="dia_semana" id="dia_semana">
+          {% for nome in dias_semana %}<option value="{{ loop.index0 }}">{{ nome }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="hora_inicio">Das</label>
+        <input type="time" name="hora_inicio" id="hora_inicio" value="14:00" required>
+      </div>
+      <div>
+        <label for="hora_fim">Às</label>
+        <input type="time" name="hora_fim" id="hora_fim" value="18:00" required>
+      </div>
+      <button type="submit">Adicionar janela</button>
+    </form>
+  </div>
+
+  <h2>Folgas e bloqueios</h2>
+  <p class="sub">Ela também cria e desfaz estes pelo WhatsApp, escrevendo
+     <em>folga 12/09</em> e <em>voltei 12/09</em>.</p>
+  <div class="bloco">
+    {% if not bloqueios %}
+      <p class="vazio">Nenhum bloqueio.</p>
+    {% else %}
+    <table>
+      <tr><th>De</th><th>Até</th><th>Motivo</th><th></th></tr>
+      {% for b in bloqueios %}
+      <tr class="{{ 'passado' if b.passado }}">
+        <td>{{ b.inicio }}</td>
+        <td>{{ b.fim }}</td>
+        <td>{{ b.motivo }}</td>
+        <td style="text-align:right">
+          <form method="post" action="/config/bloqueio/{{ b.id }}/remover">
+            <button type="submit" class="discreto">Remover</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+
+    <form class="linha" method="post" action="/config/bloqueio">
+      <div>
+        <label for="data_inicio">De</label>
+        <input type="date" name="data_inicio" id="data_inicio" required>
+      </div>
+      <div>
+        <label for="data_fim">Até</label>
+        <input type="date" name="data_fim" id="data_fim" required>
+      </div>
+      <div>
+        <label for="motivo">Motivo</label>
+        <input type="text" name="motivo" id="motivo" placeholder="viagem, feriado...">
+      </div>
+      <button type="submit">Bloquear</button>
+    </form>
+  </div>
+
+  <h2>Últimas mensagens</h2>
+  <p class="sub">O que o sistema tentou enviar. Falhas ficam registradas em vermelho.</p>
+  <div class="bloco">
+    {% if not mensagens %}
+      <p class="vazio">Nada enviado ainda.</p>
+    {% else %}
+    <table class="log">
+      <tr><th>Quando</th><th>Tipo</th><th>Para</th><th>Resultado</th></tr>
+      {% for m in mensagens %}
+      <tr>
+        <td>{{ m.quando }}</td>
+        <td>{{ m.tipo }}</td>
+        <td>{{ m.destino }}</td>
+        <td class="{{ 'falhou' if not m.sucesso }}">
+          {{ 'enviada' if m.sucesso else m.detalhe }}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </div>
+</main>
+
+<script>
+  // O bloqueio quase sempre é de um dia só: preenche o fim junto com o início.
+  const ini = document.getElementById('data_inicio');
+  const fim = document.getElementById('data_fim');
+  ini.addEventListener('change', () => { if (!fim.value || fim.value < ini.value) fim.value = ini.value; });
+</script>
+</body>
+</html>

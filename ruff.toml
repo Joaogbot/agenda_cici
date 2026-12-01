@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+  "B008",   # Depends()/Form() como valor padrão é o jeito do FastAPI
+  "UP042",  # StatusSessao(str, Enum): mantém compatibilidade com o banco já criado
+]

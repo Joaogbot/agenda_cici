@@ -1,0 +1,11 @@
+.env
+.git
+.venv
+venv
+__pycache__
+*.db
+dados
+outbox
+tests
+docs
+credenciais-google.json
